@@ -6,7 +6,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     env:
       ANDROID_HOME: ${{ github.workspace }}/android-sdk
       R1_TOOLS: ${{ github.workspace }}/r1-tools
@@ -53,7 +53,8 @@ jobs:
       - name: Build device service (Unisound)
         run: |
           cd 04-build-scripts/device
-          bash -x build_rel_V208.sh > /tmp/device-build-x.log 2>&1 || { echo "=== FAILED, tail ==="; tail -60 /tmp/device-build-x.log; exit 1; }
+          set -o pipefail
+          bash -x build_rel_V208.sh 2>&1 | tee /tmp/device-build-x.log
           grep -E '== \[|smali files:|RELEASE DONE|校验|完成：' /tmp/device-build-x.log | tail -40
 
       - uses: actions/upload-artifact@v4
