@@ -19,7 +19,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android SDK (platform 33, build-tools 33.0.2)
+      - name: Install Android SDK (platform 33)
         run: |
           set -e
           curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdline-tools.zip
@@ -27,14 +27,14 @@ jobs:
           unzip -q /tmp/cmdline-tools.zip -d "$ANDROID_HOME/cmdline-tools"
           mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses > /dev/null
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "platforms;android-33" "build-tools;33.0.2"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "platforms;android-33"
 
       - name: Prepare smali / baksmali 2.5.2 toolchain
         run: |
           set -e
           mkdir -p "$R1_TOOLS/smali"
           cp "$ANDROID_HOME/platforms/android-33/android.jar" "$R1_TOOLS/android.jar"
-          cp "$ANDROID_HOME/build-tools/33.0.2/lib/r8.jar" "$R1_TOOLS/r8.jar"
+          curl -fsSL https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.2.47/r8-8.2.47.jar -o "$R1_TOOLS/r8.jar"
           M=https://repo1.maven.org/maven2
           curl -fsSL "$M/com/android/tools/smali/smali/2.5.2/smali-2.5.2.jar"           -o "$R1_TOOLS/smali/smali-2.5.2.jar"
           curl -fsSL "$M/com/android/tools/smali/baksmali/2.5.2/baksmali-2.5.2.jar"     -o "$R1_TOOLS/smali/baksmali-2.5.2.jar"
