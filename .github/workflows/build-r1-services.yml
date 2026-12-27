@@ -35,11 +35,12 @@ jobs:
           mkdir -p "$R1_TOOLS/smali"
           cp "$ANDROID_HOME/platforms/android-33/android.jar" "$R1_TOOLS/android.jar"
           curl -fsSL https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.2.47/r8-8.2.47.jar -o "$R1_TOOLS/r8.jar"
+          R=https://github.com/baksmali/smali/releases/download/v2.5.2
+          curl -fsSL "$R/smali-2.5.2.jar"    -o "$R1_TOOLS/smali/smali-2.5.2.jar"
+          curl -fsSL "$R/baksmali-2.5.2.jar" -o "$R1_TOOLS/smali/baksmali-2.5.2.jar"
+          cp "$R1_TOOLS/smali/smali-2.5.2.jar" "$R1_TOOLS/smali/dexlib2-2.5.2.jar"
+          cp "$R1_TOOLS/smali/smali-2.5.2.jar" "$R1_TOOLS/smali/util-2.5.2.jar"
           M=https://repo1.maven.org/maven2
-          curl -fsSL "$M/com/android/tools/smali/smali/2.5.2/smali-2.5.2.jar"           -o "$R1_TOOLS/smali/smali-2.5.2.jar"
-          curl -fsSL "$M/com/android/tools/smali/baksmali/2.5.2/baksmali-2.5.2.jar"     -o "$R1_TOOLS/smali/baksmali-2.5.2.jar"
-          curl -fsSL "$M/com/android/tools/smali/dexlib2/2.5.2/dexlib2-2.5.2.jar"       -o "$R1_TOOLS/smali/dexlib2-2.5.2.jar"
-          curl -fsSL "$M/com/android/tools/smali/util/2.5.2/util-2.5.2.jar"             -o "$R1_TOOLS/smali/util-2.5.2.jar"
           curl -fsSL "$M/com/google/guava/guava/25.1-android/guava-25.1-android.jar"    -o "$R1_TOOLS/smali/guava-25.1-android.jar"
           curl -fsSL "$M/com/beust/jcommander/1.72/jcommander-1.72.jar"                 -o "$R1_TOOLS/smali/jcommander-1.72.jar"
           curl -fsSL "$M/commons-cli/commons-cli/1.4/commons-cli-1.4.jar"                -o "$R1_TOOLS/smali/commons-cli-1.4.jar"
