@@ -63,7 +63,7 @@ jobs:
       - name: Build device service (Unisound / voice + 4-mic AEC)
         run: |
           cd 04-build-scripts/device
-          bash build_rel_V208.sh
+          bash build_rel_V208.sh || { echo "=== _baksmali_try.log ==="; cat _baksmali_try.log 2>/dev/null || true; exit 1; }
 
       - uses: actions/upload-artifact@v4
         with:
