@@ -1,0 +1,60 @@
+name: Build R1 EchoService (8080 console service)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    env:
+      ANDROID_HOME: ${{ github.workspace }}/android-sdk
+      R1_TOOLS: ${{ github.workspace }}/r1-tools
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK (platform 33)
+        run: |
+          set -e
+          curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdline-tools.zip
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          unzip -q /tmp/cmdline-tools.zip -d "$ANDROID_HOME/cmdline-tools"
+          mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "platforms;android-33"
+
+      - name: Prepare toolchain
+        run: |
+          set -e
+          mkdir -p "$R1_TOOLS/smali"
+          cp "$ANDROID_HOME/platforms/android-33/android.jar" "$R1_TOOLS/android.jar"
+          curl -fsSL https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.2.47/r8-8.2.47.jar -o "$R1_TOOLS/r8.jar"
+          R=https://github.com/baksmali/smali/releases/download/v2.5.2
+          curl -fsSL "$R/smali-2.5.2.jar"    -o "$R1_TOOLS/smali/smali-2.5.2.jar"
+          curl -fsSL "$R/baksmali-2.5.2.jar" -o "$R1_TOOLS/smali/baksmali-2.5.2.jar"
+          cp "$R1_TOOLS/smali/smali-2.5.2.jar" "$R1_TOOLS/smali/dexlib2-2.5.2.jar"
+          cp "$R1_TOOLS/smali/smali-2.5.2.jar" "$R1_TOOLS/smali/util-2.5.2.jar"
+          M=https://repo1.maven.org/maven2
+          curl -fsSL "$M/com/google/guava/guava/25.1-android/guava-25.1-android.jar"    -o "$R1_TOOLS/smali/guava-25.1-android.jar"
+          curl -fsSL "$M/com/beust/jcommander/1.72/jcommander-1.72.jar"                 -o "$R1_TOOLS/smali/jcommander-1.72.jar"
+          curl -fsSL "$M/commons-cli/commons-cli/1.4/commons-cli-1.4.jar"                -o "$R1_TOOLS/smali/commons-cli-1.4.jar"
+          curl -fsSL "$M/org/antlr/antlr-runtime/3.5.2/antlr-runtime-3.5.2.jar"          -o "$R1_TOOLS/smali/antlr-runtime-3.5.2.jar"
+          bash 04-build-scripts/build_check.sh
+
+      - name: Adapt classpath separator for Linux
+        run: |
+          sed -i -E '/^(BCP|SCP)=/ s/;/:/g' 04-build-scripts/player/build_rel_V208.sh
+
+      - name: Build player service (EchoService)
+        run: |
+          cd 04-build-scripts/player
+          bash build_rel_V208.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XiaoZhi_EchoService_V2.0.8
+          path: 04-build-scripts/player/XiaoZhi_EchoService_V2.0.8.apk
+          if-no-files-found: error
