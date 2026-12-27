@@ -53,7 +53,8 @@ jobs:
           for f in 04-build-scripts/player/build_rel_V208.sh 04-build-scripts/device/build_rel_V208.sh; do
             sed -i -E '/^(BCP|SCP)=/ s/;/:/g' "$f"
           done
-          grep -E '^(BCP|SCP)=' 04-build-scripts/player/build_rel_V208.sh 04-build-scripts/device/build_rel_V208.sh
+          sed -i 's|^SMALI_CP="\$SMALI_DIR/\*"|SMALI_CP="$SMALI_DIR/baksmali-2.5.2.jar:$SMALI_DIR/dexlib2-2.5.2.jar:$SMALI_DIR/guava-25.1-android.jar:$SMALI_DIR/jcommander-1.72.jar:$SMALI_DIR/commons-cli-1.4.jar:$SMALI_DIR/antlr-runtime-3.5.2.jar:$SMALI_DIR/util-2.5.2.jar:$SMALI_DIR/smali-2.5.2.jar"|' 04-build-scripts/device/build_rel_V208.sh
+          grep -E '^(BCP|SCP|SMALI_CP)=' 04-build-scripts/player/build_rel_V208.sh 04-build-scripts/device/build_rel_V208.sh
 
       - name: Build player service (EchoService / 8080 console)
         run: |
