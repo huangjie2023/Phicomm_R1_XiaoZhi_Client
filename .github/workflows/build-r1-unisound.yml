@@ -33,12 +33,12 @@ jobs:
           mkdir -p "$R1_TOOLS/smali"
           cp "$ANDROID_HOME/platforms/android-33/android.jar" "$R1_TOOLS/android.jar"
           curl -fsSL https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.2.47/r8-8.2.47.jar -o "$R1_TOOLS/r8.jar"
-          R=https://github.com/baksmali/smali/releases/download/v2.5.2
-          curl -fsSL "$R/smali-2.5.2.jar"    -o "$R1_TOOLS/smali/smali-2.5.2.jar"
-          curl -fsSL "$R/baksmali-2.5.2.jar" -o "$R1_TOOLS/smali/baksmali-2.5.2.jar"
-          cp "$R1_TOOLS/smali/smali-2.5.2.jar" "$R1_TOOLS/smali/dexlib2-2.5.2.jar"
-          cp "$R1_TOOLS/smali/smali-2.5.2.jar" "$R1_TOOLS/smali/util-2.5.2.jar"
+          # Use matching thin jars from Maven Central: GitHub Release fat jars embed
+          # a mismatched dexlib2 (missing AccessFlags.getAccessFlag(String)).
           M=https://repo1.maven.org/maven2
+          for A in smali baksmali dexlib2 util; do
+            curl -fsSL "$M/org/smali/$A/2.5.2/$A-2.5.2.jar" -o "$R1_TOOLS/smali/$A-2.5.2.jar"
+          done
           curl -fsSL "$M/com/google/guava/guava/25.1-android/guava-25.1-android.jar"    -o "$R1_TOOLS/smali/guava-25.1-android.jar"
           curl -fsSL "$M/com/beust/jcommander/1.72/jcommander-1.72.jar"                 -o "$R1_TOOLS/smali/jcommander-1.72.jar"
           curl -fsSL "$M/commons-cli/commons-cli/1.4/commons-cli-1.4.jar"                -o "$R1_TOOLS/smali/commons-cli-1.4.jar"
@@ -48,7 +48,7 @@ jobs:
       - name: Adapt classpath for Linux
         run: |
           sed -i -E '/^(BCP|SCP)=/ s/;/:/g' 04-build-scripts/device/build_rel_V208.sh
-          sed -i 's|^SMALI_CP="\$SMALI_DIR/\*"|SMALI_CP="$SMALI_DIR/baksmali-2.5.2.jar:$SMALI_DIR/dexlib2-2.5.2.jar:$SMALI_DIR/guava-25.1-android.jar:$SMALI_DIR/jcommander-1.72.jar:$SMALI_DIR/commons-cli-1.4.jar:$SMALI_DIR/antlr-runtime-3.5.2.jar:$SMALI_DIR/util-2.5.2.jar:$SMALI_DIR/smali-2.5.2.jar"|' 04-build-scripts/device/build_rel_V208.sh
+          sed -i 's|^SMALI_CP="\$SMALI_DIR/\*"|SMALI_CP="$SMALI_DIR/baksmali-2.5.2.jar:$SMALI_DIR/smali-2.5.2.jar:$SMALI_DIR/dexlib2-2.5.2.jar:$SMALI_DIR/util-2.5.2.jar:$SMALI_DIR/guava-25.1-android.jar:$SMALI_DIR/jcommander-1.72.jar:$SMALI_DIR/commons-cli-1.4.jar:$SMALI_DIR/antlr-runtime-3.5.2.jar"|' 04-build-scripts/device/build_rel_V208.sh
 
       - name: Build device service (Unisound)
         run: |
